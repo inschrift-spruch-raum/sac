@@ -1,10 +1,9 @@
 #pragma once // RANGE_H
 
+#include <functional>
+
 #include "../common/bufio.h"
 #include "model.h"
-
-#include <cstdint>
-#include <functional>
 
 class RangeCoderBase {
 public:
@@ -23,7 +22,7 @@ protected:
 
 inline std::uint32_t SCALE_RANGE(std::uint32_t& range, std::uint32_t& p1) {
   return (
-    (static_cast<std::uint64_t>(range) * ((PSCALE - p1) << (32 - PBITS))) >> 32
+    (static_cast<std::uint64_t>(range) * ((BM::PSCALE - p1) << (32 - BM::PBITS))) >> 32
   );
 }
 

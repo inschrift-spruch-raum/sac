@@ -1,10 +1,11 @@
 #include "libsac.h"
-
+#include "pred.h"
+#include "sparse.h"
+#include "../coder/bmap.h"
 #include "../common/timer.h"
 #include "../opt/cma.h"
 #include "../opt/dds.h"
 #include "../opt/de.h"
-#include "bmap.h"
 #include "pred.h"
 #include "sparse.h"
 

@@ -33,7 +33,7 @@ public:
     std::int32_t ph = Map[lb][p_quant + 1].p1;
 
     std::int32_t px = (pl * (xscale - p_mod) + ph * p_mod) / xscale;
-    return std::clamp(px, 1, PSCALEm);
+    return std::clamp(px, 1, BM::PSCALEm);
   };
 
   void Update(std::int32_t bit, std::int32_t rate, bool updlb = true) {
@@ -43,7 +43,7 @@ public:
   };
 
 protected:
-  LinearCounter16 Map[2][N + 1];
+  LinearCounterLimit Map[2][N + 1];
   std::int32_t lb;
 };
 

@@ -109,9 +109,6 @@ Shell::CreateParamHandlers() {
   handlers["--VERYHIGH"] = [set_optimization](Shell& s, auto) {
     set_optimization(s, 1, 0.2, 300, 0.25);
   };
-  handlers["--EXTRAHIGH"] = [set_optimization](Shell& s, auto) {
-    set_optimization(s, 1, 0.2, 600, 0.25);
-  };
   handlers["--BEST"] = [set_optimization](Shell& s, auto) {
     set_optimization(s, 1, 0.5, 1000, 0.25);
     s.cfg.ocfg.optimize_cost = FrameCoder::SearchCost::Bitplane;

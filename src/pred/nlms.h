@@ -3,6 +3,7 @@
 
 #include "../global.h"
 #include "../common/histbuf.h"
+#include "../common/math.h"
 
 class NLMS_Stream
 {
@@ -21,12 +22,12 @@ class NLMS_Stream
     }
     double Predict()
     {
-      pred=slmath::dot(x.get_span(),w);
+      pred=MathUtils::dot_scalar(x.get_span(),w);
       return pred;
     }
     void Update(double val)
     {
-      const double spow=slmath::calc_s2pow(x.get_span(),powtab);
+      const double spow=MathUtils::calc_spow(x.get_span(),powtab);
       const double wgrad=mu*(val-pred)*sum_powtab/(spow+SACCfg::NLMS_POW_EPS);
       for (int i=0;i<n;i++) {
         w[i]+=mutab[i]*(wgrad*x[i]);

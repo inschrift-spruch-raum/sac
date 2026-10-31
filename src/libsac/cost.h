@@ -1,14 +1,12 @@
 #pragma once
 
-#include "../common/math.h"
-#include "vle.h"
-
-#include <algorithm>
-#include <bit>
 #include <cmath>
-#include <cstddef>
-#include <cstdint>
-#include <numeric>
+
+#include "../common/math.h"
+#include "../coder/bpn.h"
+#include "../common/bufio.h"
+#include "../common/utils.h"
+#include "../model/range.h"
 
 class CostFunction {
 public:

@@ -7,7 +7,7 @@ constexpr std::int32_t RLS_ALC=1;
 RLS::RLS(std::int32_t n,double gamma,double beta,double nu)
 :n(n),
 px(0.),
-x(n),w(n),
+x(n),w(n),ph(n),
 P(n,vec1D(n)), // inverse covariance matrix
 alc(gamma,beta)
 {
@@ -41,7 +41,7 @@ void RLS::Update(double val)
   const double err=val-px;
   
   // a priori variance of prediction, //phi=x^T P x
-  const vec1D ph=MathUtils::mul(P,x);
+  MathUtils::mul(P,x,ph);
   const double phi=MathUtils::dot_scalar(x,ph);
 
   if (!std::isfinite(phi) || phi<0.0) {

@@ -16,11 +16,12 @@
 using vec1D = std::vector<double>;
 using vec2D = std::vector<std::vector<double>>;
 using ptr_vec1D = std::vector<double*>;
+using span_u8=std::span<uint8_t>;
 using span_i32 = std::span<std::int32_t>;
 using span_ci32 = std::span<const std::int32_t>;
 using span_cf64 = std::span<const double>;
 
-constexpr std::string_view SAC_VERSION = "0.7.26";
+constexpr std::string_view SAC_VERSION = "0.7.27";
 
 #define TOSTRING_HELPER(x) #x
 #define TOSTRING(x) TOSTRING_HELPER(x)

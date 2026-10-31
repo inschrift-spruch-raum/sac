@@ -39,7 +39,7 @@ class SparsePCM {
       double fraction_used=0,fraction_cost=0;
     } st;
     int32_t minval,maxval;
-    std::vector<int>used;
+    std::vector<std::uint8_t>used;
   private:
     int GetBaseRank(const int32_t p) const;
     std::vector<int>prefix,inv_prefix;
