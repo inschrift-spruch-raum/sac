@@ -23,6 +23,7 @@ LogDomain::LogDomain()
 
 void LogDomain::Check()
 {
+  using namespace BM;
   int sum=0;
   for (int i=0;i<BM::PSCALE;i++)
   {

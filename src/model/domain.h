@@ -1,9 +1,9 @@
 #pragma once
 
-#include "model.h"
 #include <cstdint>
+#include "bitmodel.h"
 
-static class LogDomain {
+class LogDomain {
   public:
     int fmin,fmax;
     LogDomain();
@@ -20,8 +20,7 @@ static class LogDomain {
     void Check();
   private:
     std::int16_t FwdTbl[BM::PSCALE];
-    std::int16_t InvTbl[BM::DSCALE];
+    std::uint16_t InvTbl[BM::DSCALE];
 };
 
 inline LogDomain myDomain;
-

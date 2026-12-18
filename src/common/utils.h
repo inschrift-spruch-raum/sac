@@ -3,6 +3,7 @@
 #include "../global.h"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -195,6 +196,34 @@ namespace StrUtils {
   }
 } // namespace StrUtils
 
+namespace BitUtils {
+  std::uint32_t get32HL(std::span<const std::uint8_t, 4> buf);
+  std::uint32_t get32LH(std::span<const std::uint8_t, 4> buf);
+  std::uint16_t get16LH(std::span<const std::uint8_t, 2> buf);
+  void put16LH(std::span<std::uint8_t, 2> buf, std::uint16_t val);
+  void put32LH(std::span<std::uint8_t, 4> buf, std::uint32_t val);
+  std::string U322Str(std::uint32_t val);
+
+  inline std::int32_t count_bits32(std::uint32_t m) {
+    return static_cast<std::int32_t>(std::bit_width(m));
+  }
+} // namespace BitUtils
+
+namespace MathUtils {
+  inline int LogBin(unsigned x,double k,double g,int nbins)
+  {
+    if (x == 0) return 0;
+    const double y = std::log1p(static_cast<double>(x)*k)/std::log(g);
+    return static_cast<int>(std::clamp(std::ceil(y),1.0,double(nbins-1)));
+  }
+
+  //fast LogBin with k=1.0,g=2.0
+  inline int LogBin(unsigned x,int nbins)
+  {
+    return std::min(BitUtils::count_bits32(x),nbins-1);
+  }
+} // namespace MathUtils
+
 namespace miscUtils {
 
   enum class MapMode : std::uint8_t {
@@ -306,12 +335,3 @@ namespace miscUtils {
     return ss.str();
   }
 } // namespace miscUtils
-
-namespace BitUtils {
-  std::uint32_t get32HL(std::span<const std::uint8_t, 4> buf);
-  std::uint32_t get32LH(std::span<const std::uint8_t, 4> buf);
-  std::uint16_t get16LH(std::span<const std::uint8_t, 2> buf);
-  void put16LH(std::span<std::uint8_t, 2> buf, std::uint16_t val);
-  void put32LH(std::span<std::uint8_t, 4> buf, std::uint32_t val);
-  std::string U322Str(std::uint32_t val);
-} // namespace BitUtils

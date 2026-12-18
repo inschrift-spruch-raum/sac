@@ -1,9 +1,10 @@
 #pragma once // RANGE_H
 
 #include <functional>
+#include <cstdint>
 
 #include "../common/bufio.h"
-#include "model.h"
+#include "bitmodel.h"
 
 class RangeCoderBase {
 public:

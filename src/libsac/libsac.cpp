@@ -14,10 +14,12 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <format>
 #include <future>
 #include <memory>
 #include <numeric>
 #include <print>
+#include <syncstream>
 #include <thread>
 #include <vector>
 
@@ -179,6 +181,7 @@ void FrameCoder::PredictFrame(
     const auto& src0 = samples[ch0];
     const auto& src1 = samples[ch1];
 
+    const auto lookahead = std::min(param.nS1, numsamples);
     std::int32_t idx0 = 0;
     std::int32_t idx1 = 0;
     while(idx0 < numsamples || idx1 < numsamples) {
@@ -187,7 +190,7 @@ void FrameCoder::PredictFrame(
         eprocess(0, ch0, src0[from + idx0], idx0);
         idx0++;
       }
-      if(idx0 >= param.nS1) {
+      if(idx1 < numsamples && idx0 >= lookahead) {
         pr.fillbuf_ch1(&src0[from], &src1[from], idx1, numsamples);
         eprocess(1, ch1, src1[from + idx1], idx1);
         idx1++;
@@ -241,6 +244,7 @@ void FrameCoder::UnpredictFrame(
 
     auto& dst0 = samples[ch0];
     auto& dst1 = samples[ch1];
+    const auto lookahead = std::min(param.nS1, numsamples);
     std::int32_t idx0 = 0;
     std::int32_t idx1 = 0;
     while(idx0 < numsamples || idx1 < numsamples) {
@@ -249,7 +253,7 @@ void FrameCoder::UnpredictFrame(
         dprocess(0, ch0, dst0, idx0);
         idx0++;
       }
-      if(idx0 >= param.nS1) {
+      if(idx1 < numsamples && idx0 >= lookahead) {
         pr.fillbuf_ch1(dst0.data(), dst1.data(), idx1, numsamples);
         dprocess(1, ch1, dst1, idx1);
         idx1++;
@@ -301,7 +305,7 @@ std::size_t FrameCoder::EncodeMonoFrame_Mapped(
   if(cfg.verbose_level > 0 && (std::size(pcm.used) != 0U)) {
     double r = static_cast<double>(buf.GetBufPos()) * 800.0
                / static_cast<double>(std::size(pcm.used));
-    std::cout << "  map_enc ch" << ch << " " << std::size(pcm.used) << " -> "
+    std::osyncstream(std::cout) << "  map_enc ch" << ch << " " << std::size(pcm.used) << " -> "
               << buf.GetBufPos() << "b (" << std::format("{:0.1f}", r)
               << "%)\n";
   }
@@ -317,19 +321,8 @@ double FrameCoder::CalcRemapError(std::int32_t ch, std::int32_t numsamples) {
   for(std::int32_t i = 0; i < numsamples; i++) {
     std::int32_t e = error[ch][i];
     std::int32_t p = pred[ch][i];
-    // int32_t map_e=framestats[ch].mymap.Map(p,e);
-
-    std::int32_t map_spcm = framestats[ch].pcm_map.Map(e, p);
-    // if (map_e != map_spcm)
-    //   std::cerr << "error in map: " << map_e << ' ' << map_spcm << '\n';
-    std::int32_t unmap_e = framestats[ch].pcm_map.Unmap(map_spcm, p);
-    if(e != unmap_e) {
-      std::cerr << "error: pcm_map (" << e << ' ' << unmap_e << ")\n";
-    }
-
-    std::int32_t map_e = map_spcm;
-
-    std::int32_t map_ue = MathUtils::S2U(map_e);
+    const auto map_e = framestats[ch].pcm_map.Map(e, p);
+    const auto map_ue = MathUtils::S2U(map_e);
     emap[i] = map_e;
     s2u_error_map[ch][i] = map_ue;
     emax_map = std::max(emax_map, map_ue);
@@ -370,7 +363,7 @@ void FrameCoder::EncodeMonoFrame(std::int32_t ch, std::int32_t numsamples) {
       );
       if(size_mapped < size_normal) {
         if(cfg.verbose_level > 0) {
-          std::cout << "  sparse frame " << size_normal << " -> " << size_mapped
+          std::osyncstream(std::cout) << "  sparse frame " << size_normal << " -> " << size_mapped
                     << " (" << (size_mapped - size_normal) << ")\n";
         }
         framestats[ch].enc_mapped = true;
@@ -462,7 +455,7 @@ double FrameCoder::GetCost(
   std::size_t samples_to_optimize
 ) const {
   // return a span over samples
-  const auto span_ch = [=](std::int32_t ch) {
+  const auto span_ch = [&samples, samples_to_optimize](std::int32_t ch) {
     return std::span{samples[ch].data(), samples_to_optimize};
   };
 
@@ -471,11 +464,11 @@ double FrameCoder::GetCost(
     std::vector<std::future<double>> threads;
     threads.reserve(numchannels_);
     for(std::int32_t ch = 0; ch < numchannels_; ch++) {
-      threads.emplace_back(std::async([=] { return func->Calc(span_ch(ch)); }));
+      threads.emplace_back(std::async(
+        std::launch::async, [func, src = span_ch(ch)] { return func->Calc(src); }
+      ));
     }
-
     for(auto& thread: threads) { cost += thread.get(); }
-
   } else {
     for(std::int32_t ch = 0; ch < numchannels_; ch++) {
       cost += func->Calc(span_ch(ch));

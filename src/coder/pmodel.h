@@ -3,9 +3,10 @@
 
 #include <cmath>
 #include "../global.h"
-#include "../model/model.h"
-
-using namespace BM;
+#include "../common/histbuf.h"
+#include "../common/math.h"
+#include "../model/bitmodel.h"
+#include "../model/domain.h"
 
 //multiplicative correction model for standard laplace
 class ScaleModel {
@@ -33,7 +34,8 @@ public:
     const double t = std::exp(-r+bias);
     ps = t / (1.0 + t);
     return std::clamp(
-      static_cast<int>(std::lround(ps*PSCALE)),1,PSCALEm);
+      static_cast<int>(std::lround(ps * BM::PSCALE)), 1, BM::PSCALEm
+    );
   }
   void Update(int bit)
   {
@@ -42,19 +44,89 @@ public:
     if (bias_rate>0.0) bias = std::clamp(bias+bias_rate*error,-MAX_BIAS,MAX_BIAS);
   }
 private:
-  double r=0.0,ps=0.0;
-  double corr=0.0,bias=0.0;
+  double ps=0.0;
+  double corr=0.0,r=0.0,bias=0.0;
   double scale_rate,bias_rate;
 };
 
-class LaplaceModel {
-  public:
-    static int PredictLogit(double mean,uint32_t plane)
+class SignModel {
+  static constexpr int N = 4096;
+  static constexpr double RATE = 0.015/double(N);
+  static constexpr double LOGIT_MAX=6.0;
+  static constexpr double AMPLITUDE_MAX=4.0;
+  static constexpr double BETA=0.5;
+  static constexpr double HALF_BETA=BETA/2.0;
+  static constexpr double INV_PSCALE=1.0/BM::PSCALE;
+
+  bool refine = false;
+  double amplitude = 0.0;
+  int p1 = BM::PSCALEh;
+public:
+  SignModel():past(N),weights(N){};
+  int Predict(int prefix,double mean)
+  {
+    refine = prefix != 0;
+    if (!refine)
+      return BM::PSCALEh;
+
+    amplitude = std::min(AMPLITUDE_MAX,
+      (2.0*prefix+BETA)/(mean + HALF_BETA));
+
+    const double dot = MathUtils::dot_scalar(weights,past.get_span());
+    const double z = std::clamp(amplitude*dot,-LOGIT_MAX,LOGIT_MAX);
+
+    p1 = myDomain.Inv(static_cast<int>(std::lround(z * BM::LSCALE)));
+    return p1;
+  }
+  void Update(int bit)
+  {
+    double x=0.0;
+    if (refine) {
+      const double error = bit - double(p1)*INV_PSCALE;
+      const double step = RATE * error * amplitude;
+      for (int j=0;j<N;j++)
+          weights[j] += step * past[j];
+      x=double(2*bit-1)*amplitude;
+    }
+    past.push(x);
+  }
+private:
+  RollBuffer2<double> past;
+  std::vector<double,align_alloc<double>> weights{};
+};
+
+namespace LaplaceModel
+{
+    inline int PredictLogit(double mean,uint32_t plane,double rho)
     {
-      const double z=-static_cast<double>(plane)/(mean+1E-5);
-      const int zlog=std::lround(std::clamp(z*LSCALE,
+      const double h=static_cast<double>(plane);
+      const double z=-h/(mean+rho*h);
+      const int zlog=std::lround(std::clamp(z*BM::LSCALE,
       static_cast<double>(BM::DMIN),static_cast<double>(BM::DMAX)));
       return zlog;
+    }
+};
+
+template <int NBits,int LogitMax=BM::LOGITMAX>
+class ProbModel {
+  public:
+   // x is a fixed-point logit: real logit = x / LSCALE.
+    static inline int LaplaceLogitBin(int x)
+    {
+      constexpr int lo = -LogitMax*BM::LSCALE;
+      constexpr int hi = 0; //p_laplace is always <= 0.5
+      constexpr int nbins=1<<NBits;
+      x = std::clamp(x, lo, hi);
+      return std::min(nbins-1,((x-lo)*nbins)/(hi - lo));
+    }
+    static inline int LogitBin(int x)
+    {
+      constexpr int kscale=LogitMax*BM::LSCALE;
+      constexpr int lo = -kscale;
+      constexpr int hi = kscale;
+      constexpr int nbins=1<<NBits;
+      x = std::clamp(x, lo, hi);
+      return std::min(nbins-1,((x-lo)*nbins)/(hi - lo));
     }
 };
 

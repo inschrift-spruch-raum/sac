@@ -2,6 +2,9 @@
 
 #include <array>
 
+#include "../pred/ltp.h"
+
+
 #include "../pred/ls.h"
 #include "../pred/cascade.h"
 #include "../pred/ols.h"
@@ -44,6 +47,8 @@ public:
   tparam p;
   std::int32_t nA, nB, nM0, nS0, nS1;
 
+  std::array<LTP, 2> ltp;
+  std::array<double, 2> p_base{};
   std::array<OLS, 2> ols;
   std::array<Cascade, 2> lms;
   std::array<BiasEstimator, 2> be;

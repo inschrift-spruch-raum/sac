@@ -9,6 +9,7 @@ Predictor::Predictor(Range r0, Range r1, const tparam& p):
   nM0(p.nM0),
   nS0(p.nS0),
   nS1(p.nS1),
+  ltp{LTP(0.01, 0.15), LTP(0.01, 0.15)},
   ols{
     OLS(
       nA + nM0, p.k, p.lambda0, p.ols_nu0, p.beta_sum0, p.beta_pow0, p.beta_add0
@@ -66,10 +67,12 @@ void Predictor::fillbuf_ch1(
 double Predictor::predict(std::int32_t ch) {
   p_lpc[ch] = ols[ch].Predict();
   p_lms[ch] = lms[ch].Predict();
-  return be[ch].Predict(p_lpc[ch] + p_lms[ch]);
+  p_base[ch] = p_lpc[ch] + p_lms[ch];
+  return be[ch].Predict(p_base[ch] + ltp[ch].Predict());
 }
 
 void Predictor::update(std::int32_t ch, double val) {
+  ltp[ch].Update(val - p_base[ch]);
   ols[ch].Update(val);
   lms[ch].Update(val - p_lpc[ch]);
   be[ch].Update(val);

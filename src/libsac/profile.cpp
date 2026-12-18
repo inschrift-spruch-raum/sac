@@ -3,6 +3,8 @@
 std::int32_t SacProfile::LoadBaseProfile() {
   const std::int32_t mo_lpc = 32;    // maximum ols order
   const std::int32_t wbits_lms = 13; // maximum nlms order 2^wbits_lms
+  constexpr double max_shape = 8.0;
+  constexpr double def_shape = 0.0;
   SacProfile& profile = *this;
 
   profile.Init(58);
@@ -15,7 +17,7 @@ std::int32_t SacProfile::LoadBaseProfile() {
   profile.Set(4, 0.001, 1.0, 0.06); // mu2
   profile.Set(5, 0.001, 1.0, 0.04); // mu3
 
-  profile.Set(6, 0.98, 1, 1.0);  // mu-decay
+  profile.Set(6, 0.0, max_shape, def_shape); // mu shape
   profile.Set(7, 0.0, 1.0, 0.8); // pow-decay
   profile.Set(8, 0.0, 1.0, 0.8); // pow-decay
 
@@ -30,7 +32,7 @@ std::int32_t SacProfile::LoadBaseProfile() {
   profile.Set(16, 0.001, 1.0, 0.06); // mu2
   profile.Set(17, 0.001, 1.0, 0.04); // mu3
 
-  profile.Set(18, 0.98, 1, 1.0);         // mu-decay
+  profile.Set(18, 0.0, max_shape, def_shape); // mu shape
   profile.Set(19, 0.0, 1.0, 0.8);        // pow-decay
   profile.Set(20, 0.0, 1.0, 0.8);        // pow-decay
   profile.Set(21, 0.0, 1.0, 0.8);        // pow-decay
@@ -65,8 +67,8 @@ std::int32_t SacProfile::LoadBaseProfile() {
   profile.Set(37, 2, 1 << (wbits_lms - 3), 4); // stage 4
   profile.Set(38, 2, 1 << (wbits_lms - 3), 4);
 
-  profile.Set(39, 0.98, 1, 1.0); // mu-decay
-  profile.Set(40, 0.98, 1, 1.0); // mu-decay
+  profile.Set(39, 0.0, max_shape, def_shape); // mu shape
+  profile.Set(40, 0.0, max_shape, def_shape); // mu shape
   profile.Set(41, 1, 10, 4);     // stage-5 lm
   profile.Set(42, 0.1, 10.0, 5); // shape parameter gamma
 
@@ -74,11 +76,11 @@ std::int32_t SacProfile::LoadBaseProfile() {
   profile.Set(44, 0.001, 0.005, 0.0015); // bc-mu1
 
   profile.Set(45, 4, 10, 5);      // bias scale in bits
-  profile.Set(46, 0.98, 1, 1.0);  // mu_decay
-  profile.Set(48, 0.98, 1, 1.0);  // mu_decay
+  profile.Set(46, 0.0, max_shape, def_shape); // mu shape
+  profile.Set(48, 0.0, max_shape, def_shape); // mu shape
   profile.Set(50, 0.0, 1.0, 0.8); // pow_decay
-  profile.Set(47, 0.98, 1, 1.0);  // mu_decay
-  profile.Set(49, 0.98, 1, 1.0);  // mu_decay
+  profile.Set(47, 0.0, max_shape, def_shape); // mu shape
+  profile.Set(49, 0.0, max_shape, def_shape); // mu shape
   profile.Set(51, 0.0, 1.0, 0.8); // pow_decay
   profile.Set(52, 0.0, 1.0, 0.8); // pow_decay
 

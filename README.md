@@ -16,7 +16,7 @@ Matt Mahoney, Dmitry Shkarin, Eugene D. Shelwien, Florin Ghido, Grzegorz Ulacha
 
 ## Technical features
 
-- Input: wav file with 1-16 bit sample size, mono/stereo, pcm
+- Input: wav file with 1-24 bit sample size, mono/stereo, pcm
 - Output: sac file including all input metadata
 - Decoded wav file is bit for bit identical to input wav file
 - MD5 of raw pcm values

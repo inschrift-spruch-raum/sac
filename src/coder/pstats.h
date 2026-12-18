@@ -52,7 +52,7 @@ public:
   void Advance()
   {
     assert(pos_<(count_-1));
-    left_sum_ = alpha_ * (left_sum_ + Known(pos_));
+    left_sum_ = alpha_*(left_sum_+Known(pos_));
     ++pos_;
   }
 
@@ -100,6 +100,10 @@ class SigStats {
         left_.n4 + right_.n4
       };
     }
+    //max of activity sum n4
+    int get_max_acc() {
+      return max_age_*radius_*(radius_+1);
+    }
     void Begin(const std::vector<int>&msb,int bpn)
     {
       msb_= msb.data();
@@ -140,7 +144,7 @@ class SigStats {
       if (x == 0) return;
       assert(x >= bpn_);
       st.n1 += sign;
-      const int d = std::min(x-bpn_,max_age_);
+      const int d = std::min(x-(bpn_+1),max_age_);
       if (d==0) return;
       const int distance=std::abs(index-pos_);
       st.n2 += sign;

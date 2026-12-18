@@ -1,4 +1,4 @@
-#pragma once // MODEL_H
+#pragma once // BITMODEL_H
 
 // bit-model precision constants
 namespace BM {

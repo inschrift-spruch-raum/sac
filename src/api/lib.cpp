@@ -86,7 +86,7 @@ std::expected<void, AudioFileErr::Err> Lib::Encode(
     && ((myWav.getNumChannels() == 2) || (myWav.getNumChannels() == 1));
   if(!fsupp) {
     std::cerr << "unsupported input format" << '\n'
-              << "must be 1-16 bit, mono/stereo, pcm" << '\n';
+              << "must be 1-24 bit, mono/stereo, pcm" << '\n';
     return std::unexpected(AudioFileErr::Err::IllegalFormat);
   }
 
